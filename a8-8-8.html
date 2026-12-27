@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>技術檢測服務｜米數Medsig</title>
+<style>
+:root{--bg:#0d1722;--panel:#152435;--line:#2a3f56;--ink:#eef3f8;--mute:#93a5b8;--sig:#3ddc97;--amber:#ffb547;--red:#ff6b6b;--blue:#5db4ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#070c12;overflow:hidden;font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;color:var(--ink)}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:1280px;height:720px;position:relative;flex:none;background:
+  radial-gradient(900px 500px at 85% -10%,rgba(61,220,151,.10),transparent 60%),
+  radial-gradient(700px 500px at -5% 110%,rgba(93,180,255,.10),transparent 60%),var(--bg);overflow:hidden;transform-origin:center}
+#stage::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 78%)}
+.scene{position:absolute;inset:0;padding:64px 84px 96px;opacity:0;visibility:hidden;transition:opacity .5s}
+.scene.on{opacity:1;visibility:visible}
+.a{opacity:0}
+.on .a{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
+.on .pop{animation-name:pop}
+.on .fade{animation-name:fade}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.kicker{font-size:17px;letter-spacing:.22em;color:var(--sig);font-weight:700}
+h1{font-size:54px;line-height:1.25;font-weight:800;margin-top:14px;letter-spacing:.01em}
+h2{font-size:40px;line-height:1.3;font-weight:800;margin-top:12px}
+.sub{font-size:23px;color:var(--mute);margin-top:14px;line-height:1.6}
+em{font-style:normal;color:var(--sig)}
+.amber{color:var(--amber)}
+.brand{position:absolute;left:84px;bottom:34px;font-size:15px;color:var(--mute);letter-spacing:.06em;z-index:5}
+.brand b{color:var(--ink);font-weight:700}
+
+/* S1 */
+.big88{position:absolute;right:76px;top:84px;font-size:178px;font-weight:900;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(61,220,151,.5);letter-spacing:-.03em}
+.verbs{display:flex;gap:22px;margin-top:64px}
+.verb{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px 26px;position:relative}
+.verb i{font-style:normal;font-size:15px;color:var(--sig);font-weight:700;letter-spacing:.1em}
+.verb b{display:block;font-size:30px;margin:6px 0 8px}
+.verb span{font-size:18px;color:var(--mute);line-height:1.55;display:block}
+.verb+.verb::before{content:"➜";position:absolute;left:-19px;top:50%;transform:translateY(-50%);color:var(--sig);font-size:17px}
+
+/* S2 */
+.qs{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px}
+.q{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:12px;padding:22px 26px;display:flex;gap:18px;align-items:flex-start}
+.q u{text-decoration:none;font-size:40px;font-weight:900;color:var(--amber);line-height:1}
+.q b{font-size:25px;display:block;line-height:1.4}
+.q span{font-size:17px;color:var(--mute);display:block;margin-top:6px}
+.punch{margin-top:34px;font-size:26px;font-weight:700;text-align:center}
+
+/* S3 graph */
+#s3 svg{position:absolute;left:0;top:0;width:1280px;height:720px}
+.ln{stroke:var(--line);stroke-width:2;stroke-dasharray:420;stroke-dashoffset:420}
+.on .ln{animation:draw .9s ease-out both;animation-delay:var(--d)}
+@keyframes draw{to{stroke-dashoffset:0;stroke:rgba(61,220,151,.55)}}
+.node{position:absolute;width:250px;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;text-align:center}
+.on .node.a{animation-name:popc}
+@keyframes popc{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}to{opacity:1;transform:translate(-50%,-50%)}}
+.node i{font-style:normal;font-size:14px;color:var(--sig);font-weight:700;letter-spacing:.06em}
+.node b{display:block;font-size:20px;margin:1px 0 3px}
+.node span{font-size:15px;color:var(--mute)}
+.core{position:absolute;left:640px;top:386px;width:210px;height:210px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 30% 25%,#1f8f63,#0f5c40);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 12px rgba(61,220,151,.12),0 0 70px rgba(61,220,151,.35)}
+.on .core.a{animation-name:popc}
+.core b{font-size:50px;font-weight:900;line-height:1}
+.core span{font-size:19px;margin-top:8px;font-weight:700}
+.s3t{position:absolute;left:84px;top:44px}
+.s3t h2{font-size:32px;margin-top:6px}
+
+/* S4 */
+.pains{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:54px}
+.pain{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 22px;text-align:center}
+.pain svg{width:62px;height:62px;stroke:var(--red);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pain b{display:block;font-size:24px;margin:14px 0 8px}
+.pain span{font-size:17px;color:var(--mute);line-height:1.55}
+
+/* S5 */
+.svc{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:46px}
+.sv{background:linear-gradient(180deg,#19304a,#152435);border:1px solid var(--line);border-top:4px solid var(--sig);border-radius:14px;padding:24px 18px 22px}
+.sv svg{width:50px;height:50px;stroke:var(--sig);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sv b{display:block;font-size:24px;margin:12px 0 8px}
+.sv span{font-size:16px;color:var(--mute);line-height:1.6;display:block}
+.sv small{display:inline-block;margin-top:12px;font-size:13px;color:var(--sig);border:1px solid rgba(61,220,151,.4);border-radius:20px;padding:2px 10px}
+
+/* S6 */
+.flow{display:flex;align-items:stretch;gap:0;margin-top:46px}
+.st{flex:1;text-align:center;position:relative;padding:0 6px}
+.st .dot{width:58px;height:58px;border-radius:50%;background:var(--panel);border:2px solid var(--sig);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800;color:var(--sig);position:relative;z-index:2}
+.st b{display:block;font-size:21px;margin-top:12px}
+.st span{font-size:15px;color:var(--mute);display:block;margin-top:5px;line-height:1.5}
+.st+.st::before{content:"";position:absolute;left:-50%;top:29px;width:100%;height:2px;background:var(--line);z-index:1}
+.docs{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}
+.doc{background:#f4f7fa;color:#14202e;border-radius:12px;padding:20px 24px;position:relative;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.doc i{font-style:normal;font-size:14px;font-weight:700;color:#0f7a52;letter-spacing:.1em}
+.doc b{display:block;font-size:26px;margin:3px 0 6px}
+.doc span{font-size:16px;color:#4d5d6e;line-height:1.5;display:block}
+.doc::after{content:"";position:absolute;right:20px;top:20px;width:34px;height:42px;border:2px solid #b9c5d1;border-radius:4px;background:linear-gradient(#b9c5d1,#b9c5d1) 6px 10px/20px 2px no-repeat,linear-gradient(#b9c5d1,#b9c5d1) 6px 18px/20px 2px no-repeat,linear-gradient(#b9c5d1,#b9c5d1) 6px 26px/13px 2px no-repeat}
+
+/* S7 */
+.modes{display:grid;grid-template-columns:1fr 1.25fr;gap:26px;margin-top:38px}
+.mode{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px 30px}
+.mode i{font-style:normal;font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--blue)}
+.mode b{display:block;font-size:29px;margin:4px 0 10px}
+.mode p{font-size:18px;color:var(--mute);line-height:1.65}
+.mode ul{list-style:none;margin-top:12px}
+.mode li{font-size:18px;line-height:1.5;padding-left:26px;position:relative;margin-top:7px}
+.mode li::before{content:"";position:absolute;left:4px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--sig)}
+.chart{display:flex;align-items:flex-end;gap:16px;height:150px;margin-top:16px;border-bottom:1px solid var(--line);padding:0 6px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bar div{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--amber),#c97c12);transform-origin:bottom;transform:scaleY(0)}
+.bar.g div{background:linear-gradient(180deg,var(--sig),#16885b)}
+.on .bar div{animation:grow .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d)}
+@keyframes grow{to{transform:scaleY(1)}}
+.bar u{text-decoration:none;font-size:17px;font-weight:700;margin-bottom:5px}
+.xl{display:flex;gap:16px;padding:6px 6px 0;font-size:14px;color:var(--mute)}
+.xl span{flex:1;text-align:center}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+
+/* S8 */
+.safe{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px}
+.sf{display:flex;gap:20px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 26px}
+.sf svg{flex:none;width:50px;height:50px;stroke:var(--sig);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sf b{font-size:25px;display:block}
+.sf span{font-size:17px;color:var(--mute);line-height:1.6;display:block;margin-top:5px}
+
+/* S9 */
+#s9{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:120px}
+#s9 h1{font-size:60px}
+.chain{display:flex;gap:14px;align-items:center;margin-top:34px;font-size:24px;font-weight:700}
+.chain span{background:var(--panel);border:1px solid var(--sig);border-radius:30px;padding:9px 24px}
+.chain i{font-style:normal;color:var(--sig)}
+.co{margin-top:50px;font-size:34px;font-weight:800;letter-spacing:.05em}
+.ct{margin-top:12px;font-size:22px;color:var(--mute);display:flex;gap:34px}
+.ct b{color:var(--sig);font-weight:600}
+
+/* controls */
+#ui{position:absolute;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;gap:12px;padding:0 84px 0 0;justify-content:flex-end;z-index:9}
+#ui button{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);border-radius:8px;height:34px;min-width:38px;padding:0 10px;font-size:15px;cursor:pointer;font-family:inherit}
+#ui button:hover{background:rgba(255,255,255,.14)}
+#ui button:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+#segs{position:absolute;left:0;right:0;bottom:0;height:5px;display:flex;gap:3px;z-index:9}
+#segs i{flex:1;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+#segs i b{position:absolute;inset:0;background:var(--sig);transform-origin:left;transform:scaleX(0)}
+@media (prefers-reduced-motion:reduce){.on .a,.on .ln,.on .bar div{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+<!-- 1 -->
+<section class="scene" id="s1" data-t="9">
+  <div class="big88 a fade" style="--d:.2s">A.8.8</div>
+  <div class="kicker a" style="--d:.2s">ISO/IEC 27001:2022　附錄 A</div>
+  <h1 class="a" style="--d:.5s">技術脆弱性管理<br><em>不是選配，是必答題</em></h1>
+  <p class="sub a" style="--d:1.1s">系統有弱點不是問題。<br>不知道、沒評估、沒處理，才是問題。</p>
+  <div class="verbs">
+    <div class="verb a" style="--d:2.2s"><i>要求一</i><b>知道</b><span>取得使用中資訊系統的技術弱點資訊</span></div>
+    <div class="verb a" style="--d:3.0s"><i>要求二</i><b>評估</b><span>評估組織暴露在這些弱點下的程度</span></div>
+    <div class="verb a" style="--d:3.8s"><i>要求三</i><b>處理</b><span>採取適當措施，並留下處理紀錄</span></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="scene" id="s2" data-t="10">
+  <div class="kicker a">稽核現場</div>
+  <h2 class="a" style="--d:.3s">稽核員會問的四個問題</h2>
+  <div class="qs">
+    <div class="q a" style="--d:1.0s"><u>1</u><div><b>你怎麼知道系統有哪些弱點？</b><span>要有檢測方法與檢測紀錄</span></div></div>
+    <div class="q a" style="--d:2.4s"><u>2</u><div><b>多久檢查一次？範圍包含哪些？</b><span>要有週期、範圍與授權</span></div></div>
+    <div class="q a" style="--d:3.8s"><u>3</u><div><b>發現之後，誰處理？何時完成？</b><span>要有負責人、期限與處置方式</span></div></div>
+    <div class="q a" style="--d:5.2s"><u>4</u><div><b>怎麼證明真的修好了？</b><span>要有複測結果</span></div></div>
+  </div>
+  <p class="punch a" style="--d:7.0s">每一題，都要<span class="amber">拿得出紀錄</span>。</p>
+</section>
+
+<!-- 3 -->
+<section class="scene" id="s3" data-t="12">
+  <div class="s3t"><div class="kicker a">關聯</div><h2 class="a" style="--d:.3s">A.8.8 串起的，不只一項控制措施</h2></div>
+  <svg viewBox="0 0 1280 720">
+    <line class="ln" style="--d:1.2s" x1="640" y1="386" x2="230" y2="210"/>
+    <line class="ln" style="--d:1.9s" x1="640" y1="386" x2="640" y2="176"/>
+    <line class="ln" style="--d:2.6s" x1="640" y1="386" x2="1050" y2="210"/>
+    <line class="ln" style="--d:3.3s" x1="640" y1="386" x2="1090" y2="386"/>
+    <line class="ln" style="--d:4.0s" x1="640" y1="386" x2="1050" y2="562"/>
+    <line class="ln" style="--d:4.7s" x1="640" y1="386" x2="640" y2="610"/>
+    <line class="ln" style="--d:5.4s" x1="640" y1="386" x2="230" y2="562"/>
+    <line class="ln" style="--d:6.1s" x1="640" y1="386" x2="190" y2="386"/>
+  </svg>
+  <div class="core a" style="--d:.7s"><b>A.8.8</b><span>技術脆弱性管理</span></div>
+  <div class="node a" style="left:230px;top:210px;--d:1.6s"><i>A.5.7</i><b>威脅情資</b><span>新弱點的消息從這裡來</span></div>
+  <div class="node a" style="left:640px;top:166px;--d:2.3s"><i>A.8.9</i><b>組態管理</b><span>錯誤的設定也是弱點</span></div>
+  <div class="node a" style="left:1050px;top:210px;--d:3.0s"><i>A.8.20</i><b>網路安全</b><span>對外開放了哪些服務</span></div>
+  <div class="node a" style="left:1090px;top:386px;--d:3.7s"><i>A.8.28</i><b>安全程式設計</b><span>程式碼裡的弱點</span></div>
+  <div class="node a" style="left:1050px;top:562px;--d:4.4s"><i>A.8.29</i><b>開發與驗收的安全測試</b><span>上線前先測過</span></div>
+  <div class="node a" style="left:640px;top:620px;--d:5.1s"><i>A.8.32</i><b>變更管理</b><span>每一次修補都是變更</span></div>
+  <div class="node a" style="left:230px;top:562px;--d:5.8s"><i>條文 6.1</i><b>風險評鑑與處理</b><span>弱點是風險的輸入</span></div>
+  <div class="node a" style="left:190px;top:386px;--d:6.5s"><i>條文 9.1</i><b>監督與量測</b><span>修補率、逾期件數</span></div>
+</section>
+
+<!-- 4 -->
+<section class="scene" id="s4" data-t="8">
+  <div class="kicker a">現實</div>
+  <h2 class="a" style="--d:.3s">中小企業卡在哪裡</h2>
+  <div class="pains">
+    <div class="pain a" style="--d:1.0s"><svg viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="24" rx="3"/><path d="M17 41h14M24 33v8M17 16l14 10M31 16L17 26"/></svg><b>沒有檢測工具</b><span>商業弱點掃描軟體的授權費用，超出預算</span></div>
+    <div class="pain a" style="--d:1.9s"><svg viewBox="0 0 48 48"><circle cx="24" cy="16" r="8"/><path d="M8 42c0-9 7-15 16-15s16 6 16 15M36 8l6 6M42 8l-6 6"/></svg><b>沒有專責人力</b><span>資訊人員身兼數職，沒有時間研究工具</span></div>
+    <div class="pain a" style="--d:2.8s"><svg viewBox="0 0 48 48"><path d="M12 5h18l8 8v30H12z"/><path d="M30 5v8h8M18 22h12M18 29h12M18 36h6"/><path d="M36 30l6 6M42 30l-6 6" stroke-width="2.6"/></svg><b>報告看不懂</b><span>工具吐出上百筆英文結果，不知道哪些要處理</span></div>
+    <div class="pain a" style="--d:3.7s"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M24 13v12l8 5"/><path d="M5 5l38 38" stroke-width="2.6"/></svg><b>修了沒有紀錄</b><span>修補做了，卻拿不出誰修、何時修、是否修好</span></div>
+  </div>
+  <p class="punch a" style="--d:5.2s">驗證要的不是工具，是<em>一條完整的紀錄</em>。</p>
+</section>
+
+<!-- 5 -->
+<section class="scene" id="s5" data-t="10">
+  <div class="kicker a">服務內容</div>
+  <h2 class="a" style="--d:.3s">五項技術檢測，由顧問替您執行</h2>
+  <div class="svc">
+    <div class="sv a" style="--d:1.0s"><svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="13"/><path d="M31 31l11 11M15 21h12M21 15v12"/></svg><b>弱點掃描</b><span>主機與網路設備的開放服務、已知弱點、弱加密</span><small>A.8.8　A.8.20</small></div>
+    <div class="sv a" style="--d:1.7s"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c7 6 7 30 0 36M24 6c-7 6-7 30 0 36"/></svg><b>網頁檢測</b><span>注入、跨站指令碼、錯誤設定、缺少的安全標頭</span><small>A.8.8　A.8.29</small></div>
+    <div class="sv a" style="--d:2.4s"><svg viewBox="0 0 48 48"><path d="M17 14L6 24l11 10M31 14l11 10-11 10M27 9l-6 30"/></svg><b>源碼檢測</b><span>程式碼弱點、第三方套件弱點、寫死的帳密</span><small>A.8.28　A.8.29</small></div>
+    <div class="sv a" style="--d:3.1s"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="9"/><circle cx="24" cy="24" r="2"/><path d="M24 3v8M24 37v8M3 24h8M37 24h8"/></svg><b>滲透測試</b><span>以掃描結果為基礎的人工驗證，確認弱點是否可被利用</span><small>A.8.8　A.8.29</small></div>
+    <div class="sv a" style="--d:3.8s"><svg viewBox="0 0 48 48"><path d="M4 26h9l4-11 7 22 5-15 3 4h12"/></svg><b>資安健診</b><span>主機的修補狀態、帳號、防護設定與可疑項目</span><small>A.8.9　A.8.7</small></div>
+  </div>
+  <p class="sub a" style="--d:5.2s;text-align:center">可單項，也可依驗證範圍組合。</p>
+</section>
+
+<!-- 6 -->
+<section class="scene" id="s6" data-t="11">
+  <div class="kicker a">作業流程</div>
+  <h2 class="a" style="--d:.3s">六個步驟，留下三份文件</h2>
+  <div class="flow">
+    <div class="st a" style="--d:.9s"><div class="dot">1</div><b>書面授權</b><span>確認範圍、期間、時段</span></div>
+    <div class="st a" style="--d:1.4s"><div class="dot">2</div><b>執行檢測</b><span>只在授權範圍內</span></div>
+    <div class="st a" style="--d:1.9s"><div class="dot">3</div><b>逐筆查證</b><span>排除誤判、判定等級</span></div>
+    <div class="st a" style="--d:2.4s"><div class="dot">4</div><b>報告說明</b><span>中文、可照著修</span></div>
+    <div class="st a" style="--d:2.9s"><div class="dot">5</div><b>改善計畫</b><span>負責人、期限、處置</span></div>
+    <div class="st a" style="--d:3.4s"><div class="dot">6</div><b>複測</b><span>確認修補結果</span></div>
+  </div>
+  <div class="docs">
+    <div class="doc a" style="--d:4.4s"><i>發現了什麼</i><b>檢測報告</b><span>弱點、風險等級、證據、修補建議、對應的控制措施</span></div>
+    <div class="doc a" style="--d:5.3s"><i>打算怎麼處理</i><b>改善計畫</b><span>修補、緩解或風險接受；誰負責、何時完成</span></div>
+    <div class="doc a" style="--d:6.2s"><i>處理的結果</i><b>複測報告</b><span>已修復、未修復、風險接受，逐項列明</span></div>
+  </div>
+  <p class="punch a" style="--d:7.6s">三份文件，正好回答稽核員的<em>四個問題</em>。</p>
+</section>
+
+<!-- 7 -->
+<section class="scene" id="s7" data-t="11">
+  <div class="kicker a">兩種方式</div>
+  <h2 class="a" style="--d:.3s">一年一次，或每月例行</h2>
+  <div class="modes">
+    <div class="mode a" style="--d:1.0s"><i>方式一</i><b>年度檢測</b><p>顧問帶工具執行，從外部與內部檢視。適合驗證前、重大變更後。</p>
+      <ul><li>初測 ＋ 複測</li><li>檢測報告、改善計畫、複測報告</li></ul></div>
+    <div class="mode a" style="--d:2.0s"><i>方式二</i><b>客戶端檢測站</b><p>工具裝在貴公司的一台主機，每月依排程自動檢測，結果加密交給顧問判讀。</p>
+      <div class="chart">
+        <div class="bar"><u class="a fade" style="--d:3.8s">26</u><div style="height:100%;--d:3.0s"></div></div>
+        <div class="bar"><u class="a fade" style="--d:4.3s">17</u><div style="height:65%;--d:3.5s"></div></div>
+        <div class="bar"><u class="a fade" style="--d:4.8s">11</u><div style="height:42%;--d:4.0s"></div></div>
+        <div class="bar g"><u class="a fade" style="--d:5.3s">6</u><div style="height:23%;--d:4.5s"></div></div>
+        <div class="bar g"><u class="a fade" style="--d:5.8s">3</u><div style="height:12%;--d:5.0s"></div></div>
+      </div>
+      <div class="xl"><span>第 1 期</span><span>第 2 期</span><span>第 3 期</span><span>第 4 期</span><span>第 5 期</span></div>
+      <p class="note">未結弱點數（示意）。每一期的報告，就是上一期的複測。</p></div>
+  </div>
+  <p class="punch a" style="--d:7.2s">持續有紀錄，才叫做<em>管理</em>。</p>
+</section>
+
+<!-- 8 -->
+<section class="scene" id="s8" data-t="10">
+  <div class="kicker a">我們的原則</div>
+  <h2 class="a" style="--d:.3s">檢測本身，也要安全</h2>
+  <div class="safe">
+    <div class="sf a" style="--d:1.0s"><svg viewBox="0 0 48 48"><path d="M12 5h18l8 8v30H12z"/><path d="M30 5v8h8M18 30l5 5 9-11"/></svg><div><b>先有書面授權，才開始</b><span>範圍、期間、時段都寫清楚；不在授權內的系統不碰。</span></div></div>
+    <div class="sf a" style="--d:2.0s"><svg viewBox="0 0 48 48"><path d="M24 4l17 6v12c0 11-7 18-17 22C14 40 7 33 7 22V10z"/><path d="M17 24l5 5 9-10"/></svg><div><b>不影響營運</b><span>不做阻斷服務與破壞性測試，限制掃描速率，避開上班時段。</span></div></div>
+    <div class="sf a" style="--d:3.0s"><svg viewBox="0 0 48 48"><circle cx="20" cy="20" r="13"/><path d="M30 30l12 12M14 20l4 4 8-8"/></svg><div><b>每一筆都經人工查證</b><span>工具的結果不直接貼進報告；誤判會排除並列出理由。</span></div></div>
+    <div class="sf a" style="--d:4.0s"><svg viewBox="0 0 48 48"><rect x="9" y="21" width="30" height="21" rx="3"/><path d="M16 21v-6a8 8 0 0116 0v6M24 29v6"/></svg><div><b>結果加密、如實界定</b><span>檢測資料加密保存與交付；做了什麼、沒做什麼，報告裡寫明。</span></div></div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="scene" id="s9" data-t="12">
+  <div class="kicker a">A.8.8 技術脆弱性管理</div>
+  <h1 class="a" style="--d:.4s">把弱點，變成<em>拿得出來的紀錄</em></h1>
+  <div class="chain">
+    <span class="a pop" style="--d:1.4s">檢測報告</span><i class="a fade" style="--d:1.8s">➜</i>
+    <span class="a pop" style="--d:2.0s">改善計畫</span><i class="a fade" style="--d:2.4s">➜</i>
+    <span class="a pop" style="--d:2.6s">複測報告</span>
+  </div>
+  <div class="co a" style="--d:3.6s">米數Medsig</div>
+  <div class="ct a" style="--d:4.2s"><span>技術檢測服務</span><b>isms@medsigtw.com</b><b>www.123hi.org</b></div>
+</section>
+
+<div class="brand"><b>米數Medsig</b>　技術檢測服務</div>
+<div id="ui">
+  <button id="prev" aria-label="上一段">‹</button>
+  <button id="play" aria-label="暫停">暫停</button>
+  <button id="next" aria-label="下一段">›</button>
+  <button id="again" aria-label="從頭播放">重播</button>
+</div>
+<div id="segs"></div>
+</div></div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage'),scenes=[].slice.call(document.querySelectorAll('.scene')),segs=document.getElementById('segs');
+  var cur=-1,playing=true,start=0,elapsed=0,bars=[];
+  scenes.forEach(function(){var i=document.createElement('i'),b=document.createElement('b');i.appendChild(b);segs.appendChild(i);bars.push(b)});
+  function fit(){var s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform='scale('+s+')'}
+  addEventListener('resize',fit);fit();
+  function show(n){
+    n=Math.max(0,Math.min(scenes.length-1,n));
+    scenes.forEach(function(s,i){s.classList.toggle('on',i===n)});
+    if(n===cur){var s=scenes[n];s.classList.remove('on');void s.offsetWidth;s.classList.add('on')}
+    cur=n;elapsed=0;start=performance.now();
+    bars.forEach(function(b,i){b.style.transform='scaleX('+(i<n?1:0)+')'});
+  }
+  function tick(now){
+    if(playing){elapsed+=now-start}
+    start=now;
+    var dur=parseFloat(scenes[cur].dataset.t)*1000,p=Math.min(1,elapsed/dur);
+    bars[cur].style.transform='scaleX('+p+')';
+    if(playing&&p>=1){ if(cur<scenes.length-1)show(cur+1); else setPlay(false) }
+    requestAnimationFrame(tick);
+  }
+  function setPlay(v){playing=v;document.getElementById('play').textContent=v?'暫停':'播放';
+    stage.style.setProperty('--ps',v?'running':'paused');
+    [].forEach.call(scenes[cur].querySelectorAll('.a,.ln,.bar div'),function(e){e.style.animationPlayState=v?'running':'paused'})}
+  document.getElementById('play').onclick=function(){ if(!playing&&cur===scenes.length-1&&elapsed>=parseFloat(scenes[cur].dataset.t)*1000){show(0)} setPlay(!playing)};
+  document.getElementById('prev').onclick=function(){show(cur-1);setPlay(playing)};
+  document.getElementById('next').onclick=function(){show(cur+1);setPlay(playing)};
+  document.getElementById('again').onclick=function(){show(0);setPlay(true)};
+  addEventListener('keydown',function(e){
+    if(e.key===' '){e.preventDefault();document.getElementById('play').click()}
+    else if(e.key==='ArrowRight')document.getElementById('next').click();
+    else if(e.key==='ArrowLeft')document.getElementById('prev').click();
+  });
+  var h=parseInt(location.hash.slice(1),10);
+  show(h>=1?h-1:0);
+  requestAnimationFrame(function(t){start=t;requestAnimationFrame(tick)});
+})();
+</script>
+</body>
+</html>
